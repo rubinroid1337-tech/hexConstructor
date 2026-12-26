@@ -28,6 +28,10 @@ typedef struct {
 
     HistoryStack undoStack;
     HistoryStack redoStack;
+
+    bool ctxMenuOpen;
+    Vector2 ctxMenuScreenPos;
+    Vector2 ctxMenuWorldPos;
 } Editor;
 
 void editor_init(Editor *ed);
@@ -38,4 +42,4 @@ void editor_undo(Editor *ed, Circuit *c, Layout *pos);
 void editor_redo(Editor *ed, Circuit *c, Layout *pos);
 
 void editor_draw(const Editor *ed, const Circuit *c, const Layout *pos);
-
+void DrawContextMenu(const Editor *ed);

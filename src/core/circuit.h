@@ -5,7 +5,7 @@
 #include "led.h"
 #include "wire.h"
 
-#define MAX_ITEMS 65535
+constexpr uint16_t MAX_ITEMS = 65535;
 
 typedef struct {
     Gate gates[MAX_ITEMS];

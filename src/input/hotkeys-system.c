@@ -138,13 +138,7 @@ static void paste_clipboard(Editor *ed, Circuit *c, Layout *pos, Vector2 mouse) 
     }
 }
 
-static void spawn_gate(Editor *ed, Circuit *c, Layout *pos, Vector2 mouse, GateType t) {
-    if (c->gatesCount >= MAX_ITEMS) return;
-    editor_push_history(ed, c, pos);
-    int idx = c->gatesCount++;
-    c->gates[idx] = (Gate){ .type = t };
-    pos->gates[idx] = (Vector2){ mouse.x - 30, mouse.y - 20 };
-}
+
 
 static int hit_rect_list(const Vector2 *pts, uint16_t count, Vector2 mouse, float w, float h) {
     for (int i = (int)count - 1; i >= 0; --i) {
@@ -298,6 +292,68 @@ bool hotkeys_update(Editor *ed, Circuit *c, Layout *pos) {
             if (ed->isSingleDrag) selection_clear(&ed->selection);
         }
         ed->isDragging = ed->isSelecting = ed->isSingleDrag = false;
+    }
+
+    if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
+        ed->ctxMenuOpen = true;
+        ed->ctxMenuScreenPos = screenMouse;
+        ed->ctxMenuWorldPos = mouse;
+
+        float menuW = 120.0f;
+        float menuH = 6.0f * 28.0f;
+        if (ed->ctxMenuScreenPos.x + menuW > GetScreenWidth())  ed->ctxMenuScreenPos.x = GetScreenWidth() - menuW;
+        if (ed->ctxMenuScreenPos.y + menuH > GetScreenHeight()) ed->ctxMenuScreenPos.y = GetScreenHeight() - menuH;
+    }
+
+    if (ed->ctxMenuOpen) {
+        if (IsKeyPressed(KEY_ESCAPE)) {
+            ed->ctxMenuOpen = false;
+            return false;
+        }
+
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+            float btnW = 120.0f;
+            float btnH = 28.0f;
+            Rectangle menuRect = { ed->ctxMenuScreenPos.x, ed->ctxMenuScreenPos.y, btnW, btnH * 6.0f };
+
+            if (CheckCollisionPointRec(screenMouse, menuRect)) {
+                int index = (int)((screenMouse.y - ed->ctxMenuScreenPos.y) / btnH);
+                Vector2 spawnPos = ed->ctxMenuWorldPos;
+
+                switch (index) {
+                    case 0:
+                        if (c->ledsCount < MAX_ITEMS) {
+                            editor_push_history(ed, c, pos);
+                            int i = c->ledsCount++;
+                            c->leds[i] = (Led){0};
+                            pos->leds[i] = (Vector2){ spawnPos.x - 20, spawnPos.y - 20 };
+                        }
+                        break;
+                    case 1:
+                        if (c->switchesCount < MAX_ITEMS) {
+                            editor_push_history(ed, c, pos);
+                            int i = c->switchesCount++;
+                            c->switches[i] = (Switch){0};
+                            pos->switches[i] = (Vector2){ spawnPos.x - 20, spawnPos.y - 20 };
+                        }
+                        break;
+                    case 2:
+                        spawn_gate(ed, c, pos, spawnPos, GATE_XOR);
+                        break;
+                    case 3:
+                        spawn_gate(ed, c, pos, spawnPos, GATE_OR);
+                        break;
+                    case 4:
+                        spawn_gate(ed, c, pos, spawnPos, GATE_NOT);
+                        break;
+                    case 5:
+                        spawn_gate(ed, c, pos, spawnPos, GATE_AND);
+                        break;
+                }
+            }
+            ed->ctxMenuOpen = false;
+            return false;
+        }
     }
 
     if (IsKeyPressed(KEY_X)) {

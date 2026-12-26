@@ -36,7 +36,8 @@ int main() {
             DrawCircuit(circuit, layout, &editor->selection);
             editor_draw(editor, circuit, layout);
         EndMode2D();
-
+        
+        DrawContextMenu(editor);
         EndDrawing();
     }
 

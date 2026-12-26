@@ -90,3 +90,12 @@ void deleteNode(Circuit *c, Layout *pos, Kind type, int idx) {
     }
 }
 
+void spawn_gate(Editor *ed, Circuit *c, Layout *pos, Vector2 mouse, GateType t) {
+    if (c->gatesCount >= MAX_ITEMS) return;
+    editor_push_history(ed, c, pos);
+    int idx = c->gatesCount++;
+    c->gates[idx] = (Gate){ .type = t };
+    pos->gates[idx] = (Vector2){ mouse.x - 30, mouse.y - 20 };
+}
+
+

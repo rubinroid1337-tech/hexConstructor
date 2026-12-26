@@ -65,3 +65,25 @@ void editor_draw(const Editor *ed, const Circuit *c, const Layout *pos) {
     else DrawWire(target, ed->wireStart.pos, true);
 }
 
+void DrawContextMenu(const Editor *ed) {
+    if (!ed->ctxMenuOpen) return;
+
+    const char *labels[6] = { "LED", "Button", "XOR", "OR", "NOT", "AND" };
+    float btnW = 120.0f;
+    float btnH = 28.0f;
+    Vector2 mouse = GetMousePosition();
+
+    Rectangle menuRect = { ed->ctxMenuScreenPos.x, ed->ctxMenuScreenPos.y, btnW, btnH * 6.0f };
+    DrawRectangleRec(menuRect, (Color){ 20, 22, 26, 255 });
+
+    for (int i = 0; i < 6; i++) {
+        Rectangle btn = { ed->ctxMenuScreenPos.x, ed->ctxMenuScreenPos.y + i * btnH, btnW, btnH };
+        if (CheckCollisionPointRec(mouse, btn)) {
+            DrawRectangleRec(btn, (Color){ 36, 40, 48, 255 });
+        }
+        DrawText(labels[i], (int)btn.x + 12, (int)btn.y + 7, 16, (Color){ 220, 224, 230, 255 });
+    }
+
+    DrawRectangleLinesEx(menuRect, 1.0f, (Color){ 48, 52, 62, 255 });
+}
+
