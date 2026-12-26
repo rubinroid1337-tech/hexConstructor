@@ -27,16 +27,19 @@ void DrawCircuit(const Circuit *c, const Layout *pos, const Selection *sel) {
         }
 
         const char *name = label(g);
-        int textWidth = MeasureText(name, 14);
-        DrawText(name, (int)p.x + (60 - textWidth) / 2, (int)p.y + 13, 14, RAYWHITE);
+        Font font = GetFontDefault();
+        float spacing = 1.4f;
+        Vector2 textSize = MeasureTextEx(font, name, 14, spacing);
+        Vector2 textPos = { p.x + (60.0f - textSize.x) / 2.0f, p.y + 13.0f };
+        DrawTextEx(font, name, textPos, 14, spacing, RAYWHITE);
 
         if (isSingleInput(g)) {
-            DrawCircle((int)p.x, (int)p.y + 20, 4, g->in[0] ? RED : DARK_RED);
+            DrawCircleV((Vector2){ p.x, p.y + 20.0f }, 4, g->in[0] ? RED : DARK_RED);
         } else {
-            DrawCircle((int)p.x, (int)p.y + 10, 4, g->in[0] ? RED : DARK_RED);
-            DrawCircle((int)p.x, (int)p.y + 30, 4, g->in[1] ? RED : DARK_RED);
+            DrawCircleV((Vector2){ p.x, p.y + 10.0f }, 4, g->in[0] ? RED : DARK_RED);
+            DrawCircleV((Vector2){ p.x, p.y + 30.0f }, 4, g->in[1] ? RED : DARK_RED);
         }
-        DrawCircle((int)p.x + 60, (int)p.y + 20, 4, g->out ? RED : DARK_RED);
+        DrawCircleV((Vector2){ p.x + 60.0f, p.y + 20.0f }, 4, g->out ? RED : DARK_RED);
     }
 
     for (int i = 0; i < c->switchesCount; i++) {

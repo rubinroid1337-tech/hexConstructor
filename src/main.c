@@ -11,7 +11,7 @@ int main() {
     SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT);
     InitWindow(1280, 720, "hexConstructor");
     SetExitKey(KEY_NULL);
-    SetTargetFPS(60);
+    SetTargetFPS(120);
 
     Circuit *circuit = calloc(1, sizeof(Circuit));
     Layout *layout   = calloc(1, sizeof(Layout));
@@ -37,7 +37,6 @@ int main() {
             editor_draw(editor, circuit, layout);
         EndMode2D();
 
-        DrawFPS(10, 10);
         EndDrawing();
     }
 

@@ -318,14 +318,34 @@ bool hotkeys_update(Editor *ed, Circuit *c, Layout *pos) {
             Vector2 end = (w->toType == LED)
                 ? (Vector2){ pos->leds[w->to].x, pos->leds[w->to].y + 20 }
                 : (Vector2){ pos->gates[w->to].x, pos->gates[w->to].y + (isSingleInput(&c->gates[w->to]) ? 20.0f : (w->pin ? 30.0f : 10.0f)) };
-            if (isMouseOverWire(mouse, start, end)) {
+
+            float dx = end.x - start.x;
+            float offset = (dx < 0.0f ? -dx : dx) * 0.5f;
+            if (offset < 40.0f) offset = 40.0f;
+            float c1x = start.x + offset;
+            float c2x = end.x - offset;
+
+            bool hit = false;
+            Vector2 prev = start;
+            for (int s = 1; s <= 16; s++) {
+                float t = s / 16.0f, u = 1.0f - t;
+                Vector2 curr = {
+                    u*u*u*start.x + 3.0f*u*u*t*c1x + 3.0f*u*t*t*c2x + t*t*t*end.x,
+                    u*u*(u + 3.0f*t)*start.y + t*t*(3.0f*u + t)*end.y
+                };
+                if (CheckCollisionPointLine(mouse, prev, curr, 8)) { hit = true; break; }
+                prev = curr;
+            }
+
+            if (hit) {
                 editor_push_history(ed, c, pos);
                 if (i < (int)c->wiresCount - 1) memmove(&c->wires[i], &c->wires[i + 1], (size_t)((int)c->wiresCount - 1 - i) * sizeof(Wire));
                 c->wiresCount--;
                 return false;
             }
         }
-    }
+    }    
+
     return false;
 }
 

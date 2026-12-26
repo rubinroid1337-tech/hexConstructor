@@ -7,3 +7,10 @@ build/
 
 simulator
 src/app
+src/core/*.o
+src/input/*.o
+src/render/*.o
+src/*.o
+saves
+libs
+
