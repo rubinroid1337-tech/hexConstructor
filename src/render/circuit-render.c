@@ -21,10 +21,9 @@ void DrawCircuit(const Circuit *c, const Layout *pos, const Selection *sel) {
     for (int i = 0; i < c->gatesCount; i++) {
         const Gate *g = &c->gates[i];
         Vector2 p = pos->gates[i];
-        DrawRectangleRounded((Rectangle){ p.x, p.y, 60, 40 }, 0.2f, 4, DARKGRAY);
-        if (selection_has(sel, GATE, i)) {
-            DrawRectangleRoundedLinesEx((Rectangle){ p.x - 2, p.y - 2, 64, 44 }, 0.2f, 4, 2.0f, SKYBLUE);
-        }
+        DrawRectangleRec((Rectangle){ p.x, p.y, 60, 40 }, DARKGRAY);
+        if (selection_has(sel, GATE, i))
+            DrawRectangleLinesEx((Rectangle){ p.x - 2, p.y - 2, 64, 44 }, 2.0f, SKYBLUE);
 
         const char *name = label(g);
         Font font = GetFontDefault();
@@ -45,24 +44,24 @@ void DrawCircuit(const Circuit *c, const Layout *pos, const Selection *sel) {
     for (int i = 0; i < c->switchesCount; i++) {
         Vector2 p = pos->switches[i];
         Color col = c->switches[i].on ? RED : DARK_RED;
-        DrawRectangleRounded((Rectangle){ p.x, p.y, 40, 40 }, 0.2f, 4, DARKGRAY);
+        DrawRectangleRec((Rectangle){ p.x, p.y, 40, 40 }, DARKGRAY);
         if (selection_has(sel, SWITCH, i)) {
-            DrawRectangleRoundedLinesEx((Rectangle){ p.x - 2, p.y - 2, 44, 44 }, 0.2f, 4, 2.0f, SKYBLUE);
+            DrawRectangleLinesEx((Rectangle){ p.x - 2, p.y - 2, 44, 44 }, 2.0f, SKYBLUE);
         }
 
-        DrawRectangleRounded((Rectangle){ p.x + 8, p.y + 8, 24, 24 }, 0.3f, 4, col);
+        DrawRectangleRec((Rectangle){ p.x + 8, p.y + 8, 24, 24 }, col);
         DrawCircle((int)p.x + 40, (int)p.y + 20, 4, col);
     }
 
     for (int i = 0; i < c->ledsCount; i++) {
         Vector2 p = pos->leds[i];
         Color col = c->leds[i].on ? RED : DARK_RED;
-        DrawRectangleRounded((Rectangle){ p.x, p.y, 40, 40 }, 0.5f, 8, DARKGRAY);
+        DrawRectangleRec((Rectangle){ p.x, p.y, 40, 40 }, DARKGRAY);
         if (selection_has(sel, LED, i)) {
-            DrawRectangleRoundedLinesEx((Rectangle){ p.x - 2, p.y - 2, 44, 44 }, 0.5f, 8, 2.0f, SKYBLUE);
+            DrawRectangleLinesEx((Rectangle){ p.x - 2, p.y - 2, 44, 44 }, 2.0f, SKYBLUE);
         }
 
         DrawCircle((int)p.x + 20, (int)p.y + 20, 13, col);
-        DrawCircle((int)p.x,      (int)p.y + 20, 4,  col);
+        DrawCircle((int)p.x,      (int)p.y + 20, 4, col);
     }
 }
